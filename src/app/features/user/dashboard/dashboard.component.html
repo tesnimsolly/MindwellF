@@ -1,0 +1,97 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard">
+  <div class="container">
+    @if (loading) {
+      <div class="loading">Loading...</div>
+    } @else {
+      <!-- Welcome Section -->
+      <div class="welcome-card card gradient-bg">
+        <h1>Welcome back, {{ currentUser?.name }}! 👋</h1>
+        <p class="date">{{ getCurrentDate() }}</p>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions-grid">
+          @for (action of quickActions; track action.title) {
+            <a [routerLink]="action.route" class="action-card card" [class]="'action-' + action.color">
+              <div class="action-icon">{{ action.icon }}</div>
+              <h3>{{ action.title }}</h3>
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- Stats and Content Grid -->
+      <div class="content-grid">
+        <!-- Recent Mood Entries -->
+        <div class="section">
+          <h2 class="section-title">Recent Mood Entries</h2>
+          @if (recentMoods.length > 0) {
+            <div class="moods-list">
+              @for (mood of recentMoods; track mood.id) {
+                <div class="mood-card card">
+                  <div class="mood-header">
+                    <span class="mood-emoji">{{ getEmotionIcon(mood.emotion) }}</span>
+                    <div class="mood-info">
+                      <h3 class="mood-emotion">{{ mood.emotion }}</h3>
+                      <p class="mood-date">{{ mood.createdAt | date:'short' }}</p>
+                    </div>
+                    <div class="mood-intensity">
+                      <span class="intensity-label">Intensity</span>
+                      <div class="intensity-bars">
+                        @for (i of [1,2,3,4,5]; track i) {
+                          <div class="intensity-bar" [class.active]="i <= mood.intensity"></div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  @if (mood.note) {
+                    <p class="mood-note">{{ mood.note }}</p>
+                  }
+                </div>
+              }
+            </div>
+            <a routerLink="/mood" class="view-all-link">View All Mood Entries →</a>
+          } @else {
+            <div class="empty-state card">
+              <p>No mood entries yet. <a routerLink="/mood">Log your first mood</a> to get started!</p>
+            </div>
+          }
+        </div>
+
+        <!-- Daily Tip -->
+        <div class="section">
+          <h2 class="section-title">Daily Tip</h2>
+          @if (dailyTip) {
+            <div class="tip-card card">
+              <div class="tip-category">{{ dailyTip.category }}</div>
+              <h3>{{ dailyTip.title }}</h3>
+              <p>{{ dailyTip.excerpt }}</p>
+              <a routerLink="/tips" class="read-more-link">Read More →</a>
+            </div>
+          } @else {
+            <div class="empty-state card">
+              <p>Loading tips...</p>
+            </div>
+          }
+        </div>
+
+        <!-- Mood Streak -->
+        <div class="section">
+          <h2 class="section-title">Mood Streak</h2>
+          <div class="streak-card card">
+            <div class="streak-number">{{ moodStreak }}</div>
+            <p class="streak-label">Days in a row</p>
+            <p class="streak-message">Keep it up! You're doing great! 🔥</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-footer></app-footer>
+

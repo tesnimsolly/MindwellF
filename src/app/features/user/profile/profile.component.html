@@ -1,0 +1,207 @@
+<app-navbar></app-navbar>
+
+<div class="profile-page">
+  <div class="container">
+    <div class="profile-layout">
+      <!-- Sidebar -->
+      <div class="profile-sidebar card">
+        <div class="profile-avatar">
+          @if (currentUser) {
+            @if (currentUser.avatar) {
+              <img [src]="currentUser.avatar" [alt]="currentUser.name || 'User'">
+            } @else {
+              <div class="avatar-placeholder">
+                {{ currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U' }}
+              </div>
+            }
+          } @else {
+            <div class="avatar-placeholder">U</div>
+          }
+        </div>
+        <h2>{{ currentUser?.name || 'User' }}</h2>
+        <p class="user-email">{{ currentUser?.email || '' }}</p>
+        
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span class="stat-label">Member Since</span>
+            <span class="stat-value">{{ getMemberSince() }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total Mood Entries</span>
+            <span class="stat-value">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Tips Viewed</span>
+            <span class="stat-value">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="profile-content">
+        <div class="profile-tabs">
+          <button 
+            class="tab-btn" 
+            [class.active]="activeTab === 'personal'"
+            (click)="setActiveTab('personal')"
+          >
+            Personal Info
+          </button>
+          <button 
+            class="tab-btn" 
+            [class.active]="activeTab === 'settings'"
+            (click)="setActiveTab('settings')"
+          >
+            Settings
+          </button>
+          <button 
+            class="tab-btn" 
+            [class.active]="activeTab === 'security'"
+            (click)="setActiveTab('security')"
+          >
+            Security
+          </button>
+          <button 
+            class="tab-btn" 
+            [class.active]="activeTab === 'account'"
+            (click)="setActiveTab('account')"
+          >
+            Account
+          </button>
+        </div>
+
+        <div class="tab-content card">
+          @if (successMessage) {
+            <div class="success-message">{{ successMessage }}</div>
+          }
+
+          <!-- Personal Info Tab -->
+          @if (activeTab === 'personal') {
+            <form [formGroup]="personalForm" (ngSubmit)="savePersonalInfo()">
+              <h2>Personal Information</h2>
+              
+              <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" formControlName="name" />
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" formControlName="email" />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" formControlName="phone" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                {{ loading ? 'Saving...' : 'Save Changes' }}
+              </button>
+            </form>
+          }
+
+          <!-- Settings Tab -->
+          @if (activeTab === 'settings') {
+            <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
+              <h2>Settings</h2>
+              
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="notifications" />
+                  <span>Enable notifications</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label for="frequency">Notification Frequency</label>
+                <select id="frequency" formControlName="notificationFrequency">
+                  <option value="2h">Every 2 hours</option>
+                  <option value="4h">Every 4 hours</option>
+                  <option value="6h">Every 6 hours</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="theme">Theme</label>
+                <select id="theme" formControlName="theme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="language">Language</label>
+                <select id="language" formControlName="language">
+                  <option value="en">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                {{ loading ? 'Saving...' : 'Save Settings' }}
+              </button>
+            </form>
+          }
+
+          <!-- Security Tab -->
+          @if (activeTab === 'security') {
+            <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+              <h2>Change Password</h2>
+              
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" formControlName="currentPassword" />
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" formControlName="newPassword" />
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input type="password" id="confirmPassword" formControlName="confirmPassword" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                {{ loading ? 'Changing...' : 'Change Password' }}
+              </button>
+            </form>
+
+            <div class="connected-accounts">
+              <h3>Connected Accounts</h3>
+              <div class="account-item">
+                <span>Google</span>
+                <button class="btn btn-outline btn-sm">Disconnect</button>
+              </div>
+              <div class="account-item">
+                <span>Facebook</span>
+                <button class="btn btn-outline btn-sm">Disconnect</button>
+              </div>
+            </div>
+          }
+
+          <!-- Account Tab -->
+          @if (activeTab === 'account') {
+            <div class="account-section">
+              <h2>Account Management</h2>
+              
+              <div class="danger-zone">
+                <h3>Danger Zone</h3>
+                <p>Once you delete your account, there is no going back. Please be certain.</p>
+                <button class="btn btn-danger" (click)="deleteAccount()">
+                  Delete Account
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>
+
